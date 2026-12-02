@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MasterLog — Quiz Interativo de Logaritmos</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX para renderização matemática impecável -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ajustes finos no KaTeX para alinhamento em botões e textos */
+    .katex-display {
+      margin: 0.75rem 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+    .katex {
+      font-size: 1.08em;
+    }
+    .option-btn .katex {
+      font-size: 1.05em;
+    }
+
+    /* Animações suaves */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.3s ease-out forwards;
+    }
+
+    /* Barra de rolagem limpa para fórmulas longas no mobile */
+    ::-webkit-scrollbar {
+      height: 5px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- CABEÇALHO FIXO SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo / Voltar ao Início -->
+      <button onclick="confirmGoHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:bg-indigo-700 transition-colors">
+          log
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg block leading-none">MasterLog</span>
+          <span class="text-xs text-slate-500 font-medium hidden sm:block mt-0.5">Treino Inteligente • 2º Ano EM</span>
+        </div>
+      </button>
+
+      <!-- Ações Rápidas -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleFormulaModal(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 font-semibold text-xs sm:text-sm transition-all active:scale-95">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+          <span>Formulário de Apoio</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main id="app-container" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Renderizado dinamicamente via JavaScript -->
+  </main>
+
+  <!-- MODAL: FORMULÁRIO DE APOIO -->
+  <div id="formula-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-up">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Topo do Modal -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">∑</span>
+          <div>
+            <h2 class="font-bold text-slate-900 text-base sm:text-lg">Formulário de Apoio — Logaritmos</h2>
+            <p class="text-xs text-slate-500">Consulte sempre que precisar durante os treinos</p>
+          </div>
+        </div>
+        <button onclick="toggleFormulaModal(false)" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Corpo do Modal com Regras -->
+      <div id="formula-modal-body" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700">
+        
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
+          <h3 class="font-bold text-indigo-900 mb-1">1. Definição Fundamental ("Regra do Giro")</h3>
+          <p class="text-slate-600 mb-2">A base elevada ao logaritmo é igual ao logaritmando:</p>
+          <div class="bg-white p-2.5 rounded-lg border border-indigo-100 text-center font-medium">
+            $$\log_b a = x \iff b^x = a$$
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Consequências diretas: $\log_b 1 = 0$, $\log_b b = 1$ e $\log_b b^k = k$.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/70">
+          <h3 class="font-bold text-amber-900 mb-1">2. Condição de Existência (C.E.)</h3>
+          <p class="text-slate-600 mb-2">Para $\log_b a$ existir nos números reais, três exigências valem juntas:</p>
+          <div class="bg-white p-2.5 rounded-lg border border-amber-200/70 text-center font-medium">
+            $$a > 0 \quad \text{(logaritmando)} \qquad\text{e}\qquad b > 0 \;\text{ e }\; b \neq 1 \quad \text{(base)}$$
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-slate-900 mb-2">3. Propriedades Operatórias</h3>
+          <ul class="space-y-2">
+            <li class="bg-white p-2.5 rounded-lg border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="font-semibold text-slate-700">Produto → Soma:</span>
+              <span>$\log_b(M \cdot N) = \log_b M + \log_b N$</span>
+            </li>
+            <li class="bg-white p-2.5 rounded-lg border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="font-semibold text-slate-700">Quociente → Subtração:</span>
+              <span>$\log_b\left(\frac{M}{N}\right) = \log_b M - \log_b N$</span>
+            </li>
+            <li class="bg-white p-2.5 rounded-lg border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="font-semibold text-slate-700">Potência ("Tombo"):</span>
+              <span>$\log_b(M^k) = k \cdot \log_b M$</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+            <h3 class="font-bold text-emerald-900 mb-1">4. Raiz e Expoente Negativo</h3>
+            <p class="text-xs text-slate-600 mb-2">"Quem está na sombra vai para o sol":</p>
+            <div class="bg-white p-2 rounded-lg border border-emerald-200/70 text-center">
+              $$\sqrt[n]{a^m} = a^{\frac{m}{n}} \qquad a^{-n} = \frac{1}{a^n}$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-200/70">
+            <h3 class="font-bold text-sky-900 mb-1">5. Mudança de Base</h3>
+            <p class="text-xs text-slate-600 mb-2">Para passar para base 10 (ou outra base $c$):</p>
+            <div class="bg-white p-2 rounded-lg border border-sky-200/70 text-center">
+              $$\log_b a = \frac{\log_c a}{\log_c b} \qquad \log_{b^m} a^n = \frac{n}{m}\log_b a$$
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="toggleFormulaModal(false)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors">
+          Entendi, voltar ao estudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO PARA VOLTAR AO INÍCIO -->
+  <div id="confirm-home-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-fade-up">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Sair do treino atual?</h3>
+      <p class="text-sm text-slate-600 mb-5">Seu progresso nesta rodada será perdido se você voltar agora para a tela inicial.</p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeConfirmHomeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+          Continuar treino
+        </button>
+        <button onclick="goHomeNow()" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700 transition-colors">
+          Sim, voltar ao início
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO DE DADOS COMPLETO DAS 22 QUESTÕES DA AVALIAÇÃO
+    // =========================================================================
+    const TOPICS = [
+      { id: 1, title: "Definição de Logaritmo", range: "Q1a–1f", weight: 0.6, desc: "Cálculo direto usando a definição, potências, raízes e expoentes negativos." },
+      { id: 2, title: "Condição de Existência", range: "Q2a–2d", weight: 1.0, desc: "Inequações do 1º e 2º grau para validar base e logaritmando." },
+      { id: 3, title: "Propriedades Operatórias", range: "Q3a–3d", weight: 0.8, desc: "Expansão em soma, subtração e regra do tombo após fatoração." },
+      { id: 4, title: "Forma de Único Logaritmo", range: "Q4a–4b", weight: 0.8, desc: "Condensação de expressões logarítmicas em um único termo." },
+      { id: 5, title: "Cálculo com Valores Dados", range: "Q5a–5b", weight: 0.8, desc: "Decomposição em fatores primos e substituição numérica." },
+      { id: 6, title: "Mudança de Base", range: "Q6a–6b", weight: 1.0, desc: "Simplificação de produtos cruzados e expoentes na base." },
+      { id: 7, title: "Equações Logarítmicas", range: "Q7a–7b", weight: 1.0, desc: "Resolução de equações do 1º e 2º grau com verificação de existência." }
+    ];
+
+    const QUESTIONS_BANK = [
+      // --- BLOCO 1: Definição de Logaritmo ---
+      {
+        id: "1a",
+        topicId: 1,
+        topicName: "Definição de Logaritmo",
+        question: "Calcule o valor de: $$\\log_5 1$$",
+        hint: "Pergunte-se: $5$ elevado a qual expoente resulta em $1$?",
+        options: [
+          { letter: "A", text: "$0$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$1$", isCorrect: false, errorReason: "Você confundiu com $\\log_5 5 = 1$. Lembre-se de que qualquer base positiva elevada a $0$ resulta em $1$ ($5^0 = 1$), então o logaritmo de $1$ em qualquer base válida é sempre $0$." },
+          { letter: "C", text: "$5$", isCorrect: false, errorReason: "Você repetiu o valor da base. O resultado do logaritmo é o expoente $x$ tal que $5^x = 1$, e não a própria base." },
+          { letter: "D", text: "$-1$", isCorrect: false, errorReason: "Um expoente negativo inverteria a base ($5^{-1} = \\frac{1}{5}$), e não resultaria em $1$. Para obter $1$, o expoente precisa ser $0$." }
+        ],
+        steps: [
+          "Aplicamos a definição: $\\log_5 1 = x \\iff 5^x = 1$.",
+          "Como todo número diferente de zero elevado a $0$ é igual a $1$ ($5^0 = 1$), igualamos os expoentes: $x = 0$."
+        ]
+      },
+      {
+        id: "1b",
+        topicId: 1,
+        topicName: "Definição de Logaritmo",
+        question: "Calcule o valor de: $$\\log_5 5$$",
+        hint: "Quando a base e o logaritmando são iguais, qual é o expoente?",
+        options: [
+          { letter: "A", text: "$0$", isCorrect: false, errorReason: "Você trocou as regras: $\\log_5 1 = 0$ (pois $5^0 = 1$), mas aqui o logaritmando é $5$, e $5^1 = 5$." },
+          { letter: "B", text: "$1$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$5$", isCorrect: false, errorReason: "Você repetiu o número $5$ em vez de encontrar o expoente. Como $5^1 = 5$, o expoente procurado é $1$." },
+          { letter: "D", text: "$25$", isCorrect: false, errorReason: "Você calculou $5^2 = 25$, mas o logaritmo pergunta a qual expoente levamos o $5$ para obter o próprio $5$." }
+        ],
+        steps: [
+          "Pela definição: $\\log_5 5 = x \\iff 5^x = 5$.",
+          "Como $5 = 5^1$, temos $5^x = 5^1 \\implies x = 1$. (Regra geral: $\\log_a a = 1$)."
+        ]
+      },
+      {
+        id: "1c",
+        topicId: 1,
+        topicName: "Definição de Logaritmo",
+        question: "Calcule o valor de: $$\\log 10000$$",
+        hint: "Quando a base não aparece escrita, ela vale $10$. Conte quantos zeros o número $10000$ possui.",
+        options: [
+          { letter: "A", text: "$3$", isCorrect: false, errorReason: "Você contou um zero a menos: $10^3 = 1000$. O número $10000$ tem quatro zeros, logo é $10^4$." },
+          { letter: "B", text: "$4$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$5$", isCorrect: false, errorReason: "Você contou os algarismos totais ($5$ dígitos) em vez de contar apenas os zeros após o $1$. Lembre-se: $10000 = 10^4$." },
+          { letter: "D", text: "$1000$", isCorrect: false, errorReason: "Você dividiu $10000$ por $10$ em vez de escrever $10000$ como potência de base $10$." }
+        ],
+        steps: [
+          "Quando a base está oculta, trata-se do logaritmo decimal (base $10$): $\\log_{10} 10000 = x \\iff 10^x = 10000$.",
+          "Escrevendo $10000$ em potência de $10$, temos $10000 = 10^4$.",
+          "Logo, $10^x = 10^4 \\implies x = 4$."
+        ]
+      },
+      {
+        id: "1d",
+        topicId: 1,
+        topicName: "Definição de Logaritmo",
+        question: "Calcule o valor de: $$\\log_3 \\sqrt{243}$$",
+        hint: "Fatore o $243$ na base $3$ e transforme a raiz quadrada em potência com expoente fracionário (\"quem está na sombra vai para o sol\").",
+        options: [
+          { letter: "A", text: "$5$", isCorrect: false, errorReason: "Erro clássico! Você fatorou corretamente $243 = 3^5$, mas esqueceu que a raiz quadrada (índice $2$) divide o expoente por $2$, transformando $\\sqrt{3^5}$ em $3^{\\frac{5}{2}}$." },
+          { letter: "B", text: "$\\frac{5}{2}$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$\\frac{2}{5}$", isCorrect: false, errorReason: "Você inverteu o numerador e o denominador da fração! Na regra do \"sol e sombra\", o expoente interno ($5$) fica em cima e o índice da raiz ($2$) vai para baixo: $3^{\\frac{5}{2}}$." },
+          { letter: "D", text: "$81$", isCorrect: false, errorReason: "Você dividiu $243$ por $3$ em vez de fatorá-lo em potências de $3$ ($243 = 3 \\cdot 3 \\cdot 3 \\cdot 3 \\cdot 3 = 3^5$)." }
+        ],
+        steps: [
+          "Fatoramos $243$: $243 = 3^5$.",
+          "Transformamos a raiz quadrada (índice $2$) em expoente fracionário: $\\sqrt{243} = \\sqrt[2]{3^5} = 3^{\\frac{5}{2}}$.",
+          "Aplicamos a definição: $\\log_3 (3^{\\frac{5}{2}}) = x \\iff 3^x = 3^{\\frac{5}{2}} \\implies x = \\frac{5}{2}$."
+        ]
+      },
+      {
+        id: "1e",
+        topicId: 1,
+        topicName: "Definição de Logaritmo",
+        question: "Calcule o valor de: $$\\log_{\\frac{1}{2}} 256$$",
+        hint: "Fatore $256$ na base $2$ e lembre-se de que $\\frac{1}{2} = 2^{-1}$.",
+        options: [
+          { letter: "A", text: "$8$", isCorrect: false, errorReason: "Você fatorou $256 = 2^8$ corretamente, mas esqueceu o sinal negativo! Como a base é uma fração ($\\frac{1}{2} = 2^{-1}$), precisamos inverter a base usando expoente negativo ($-8$)." },
+          { letter: "B", text: "$-8$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$-7$", isCorrect: false, errorReason: "Quase lá! Você lembrou do sinal negativo, mas errou a contagem na fatoração: $2^7 = 128$, enquanto $256 = 2^8$." },
+          { letter: "D", text: "$-\\frac{1}{8}$", isCorrect: false, errorReason: "Para inverter a base $\\frac{1}{2}$ e obter $2$, usamos apenas o sinal negativo no expoente ($-8$), e não o inverso do número ($-\\frac{1}{8}$)." }
+        ],
+        steps: [
+          "Pela definição: $\\left(\\frac{1}{2}\\right)^x = 256$.",
+          "Escrevemos ambos os lados na base $2$: $\\frac{1}{2} = 2^{-1}$ e $256 = 2^8$.",
+          "Substituindo: $(2^{-1})^x = 2^8 \\implies 2^{-x} = 2^8 \\implies -x = 8 \\implies x = -8$."
+        ]
+      },
+      {
+        id: "1f",
+        topicId: 1,
+        topicName: "Definição de Logaritmo",
+        question: "Calcule o valor de: $$\\log_{64} \\frac{1}{4096}$$",
+        hint: "Note que $64^2 = 4096$. Como $4096$ está no denominador da fração, o expoente será negativo.",
+        options: [
+          { letter: "A", text: "$2$", isCorrect: false, errorReason: "Atenção ao sinal! Você descobriu corretamente que $64^2 = 4096$, mas como o logaritmando é a fração $\\frac{1}{4096}$, o expoente precisa ser negativo ($-2$) para inverter a base." },
+          { letter: "B", text: "$-2$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$-\\frac{1}{2}$", isCorrect: false, errorReason: "Expoente fracionário ($-\\frac{1}{2}$) significaria raiz quadrada de $64$ (que daria $\\frac{1}{8}$). Como $4096$ é o quadrado de $64$ ($64^2$), o expoente inteiro é $-2$." },
+          { letter: "D", text: "$-64$", isCorrect: false, errorReason: "Você dividiu $4096$ por $64$ ($4096 \\div 64 = 64$) em vez de verificar qual potência de $64$ resulta em $4096$." }
+        ],
+        steps: [
+          "Montamos a equação exponencial: $64^x = \\frac{1}{4096}$.",
+          "Sabemos que $64^2 = 4096$ (ou na base $2$: $64 = 2^6$ e $4096 = 2^{12}$).",
+          "Assim, $\\frac{1}{4096} = \\frac{1}{64^2} = 64^{-2}$.",
+          "Igualando as bases: $64^x = 64^{-2} \\implies x = -2$."
+        ]
+      },
+
+      // --- BLOCO 2: Condição de Existência ---
+      {
+        id: "2a",
+        topicId: 2,
+        topicName: "Condição de Existência",
+        question: "Determine o conjunto de valores reais de $x$ para que seja possível definir: $$\\log(x - 4)$$",
+        hint: "A base já é $10$ (válida). Exija apenas que o logaritmando seja estritamente maior que zero.",
+        options: [
+          { letter: "A", text: "$S = \\{x \\in \\mathbb{R} \\mid x > 4\\}$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$S = \\{x \\in \\mathbb{R} \\mid x \\ge 4\\}$", isCorrect: false, errorReason: "Não pode ser \"maior ou igual\" ($\\ge$)! Se $x = 4$, o logaritmando fica $4 - 4 = 0$, e não existe logaritmo de zero. O sinal precisa ser estritamente maior ($>$)." },
+          { letter: "C", text: "$S = \\{x \\in \\mathbb{R} \\mid x < 4\\}$", isCorrect: false, errorReason: "Você inverteu o sinal da desigualdade ao resolver $x - 4 > 0$. Passando o $-4$ para o outro lado, mantém-se o sinal \"$>$ \", obtendo $x > 4$." },
+          { letter: "D", text: "$S = \\{x \\in \\mathbb{R} \\mid x > -4\\}$", isCorrect: false, errorReason: "Você esqueceu de trocar o sinal do $-4$ ao passá-lo para o segundo membro da inequação $x - 4 > 0$." }
+        ],
+        steps: [
+          "Condição de existência: o logaritmando deve ser estritamente positivo ($a > 0$).",
+          "Montamos a inequação: $x - 4 > 0 \\implies x > 4$.",
+          "A base é $10$ (já satisfaz $b > 0$ e $b \\neq 1$). Logo, $S = \\{x \\in \\mathbb{R} \\mid x > 4\\}$."
+        ]
+      },
+      {
+        id: "2b",
+        topicId: 2,
+        topicName: "Condição de Existência",
+        question: "Determine o conjunto de valores reais de $x$ para que seja possível definir: $$\\log_{3x - 9} 21$$",
+        hint: "O $x$ está na BASE do logaritmo! Lembre-se de que a base precisa cumprir DUAS regras ao mesmo tempo: ser maior que $0$ e diferente de $1$.",
+        options: [
+          { letter: "A", text: "$S = \\{x \\in \\mathbb{R} \\mid x > 3\\}$", isCorrect: false, errorReason: "Você lembrou da primeira regra ($\\text{base} > 0$), mas esqueceu a segunda: a base NÃO pode ser igual a $1$ ($3x - 9 \\neq 1 \\implies x \\neq \\frac{10}{3}$)." },
+          { letter: "B", text: "$S = \\{x \\in \\mathbb{R} \\mid x > 3 \\text{ e } x \\neq \\frac{10}{3}\\}$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$S = \\{x \\in \\mathbb{R} \\mid x = 3 \\text{ e } x = \\frac{10}{3}\\}$", isCorrect: false, errorReason: "Cuidado com os símbolos! Na condição de existência usamos desigualdades ($x > 3$ e $x \\neq \\frac{10}{3}$), nunca sinais de igualdade ($=$)." },
+          { letter: "D", text: "$S = \\{x \\in \\mathbb{R} \\mid x > 3 \\text{ e } x \\neq 3\\}$", isCorrect: false, errorReason: "Para a segunda condição, você igualou a base a zero ($3x - 9 \\neq 0$) em vez de igualá-la a $1$ ($3x - 9 \\neq 1$)." }
+        ],
+        steps: [
+          "O logaritmando é $21$ ($> 0$). Analisamos a base $(3x - 9)$:",
+          "Condição 1 ($\\text{base} > 0$): $3x - 9 > 0 \\implies 3x > 9 \\implies x > 3$.",
+          "Condição 2 ($\\text{base} \\neq 1$): $3x - 9 \\neq 1 \\implies 3x \\neq 10 \\implies x \\neq \\frac{10}{3}$.",
+          "Unindo as duas: $S = \\{x \\in \\mathbb{R} \\mid x > 3 \\text{ e } x \\neq \\frac{10}{3}\\}$."
+        ]
+      },
+      {
+        id: "2c",
+        topicId: 2,
+        topicName: "Condição de Existência",
+        question: "Determine o conjunto de valores reais de $x$ para que seja possível definir: $$\\log_4(x^2 - 36)$$",
+        hint: "Trata-se de uma inequação do 2º grau ($x^2 - 36 > 0$). Encontre as duas raízes ($+6$ e $-6$) e analise o sinal da parábola.",
+        options: [
+          { letter: "A", text: "$S = \\{x \\in \\mathbb{R} \\mid x > 6\\}$", isCorrect: false, errorReason: "Você resolveu como equação do 1º grau e esqueceu a raiz negativa ($-6$)! Além disso, para $x < -6$ (ex: $x = -7$), $(-7)^2 - 36 = 13 > 0$ também torna o logaritmando positivo." },
+          { letter: "B", text: "$S = \\{x \\in \\mathbb{R} \\mid -6 < x < 6\\}$", isCorrect: false, errorReason: "Você pegou o intervalo errado da parábola! Entre $-6$ e $6$ (ex: $x = 0$), $x^2 - 36$ fica negativo ($-36 < 0$). Queremos a parte positiva ($> 0$), que fica fora das raízes." },
+          { letter: "C", text: "$S = \\{x \\in \\mathbb{R} \\mid x < -6 \\text{ ou } x > 6\\}$", isCorrect: true, errorReason: "" },
+          { letter: "D", text: "$S = \\{x \\in \\mathbb{R} \\mid x \\neq -6 \\text{ e } x \\neq 6\\}$", isCorrect: false, errorReason: "Não basta excluir as raízes: para qualquer número entre $-6$ e $6$, a expressão $x^2 - 36$ resulta em um número negativo, o que é proibido no logaritmo." }
+        ],
+        steps: [
+          "Logaritmando $> 0$: $x^2 - 36 > 0$.",
+          "Achamos as raízes: $x^2 = 36 \\implies x_1 = -6$ e $x_2 = 6$.",
+          "Como o coeficiente de $x^2$ é positivo ($a = 1 > 0$), a parábola tem concavidade para cima e é positiva fora das raízes: $x < -6$ ou $x > 6$."
+        ]
+      },
+      {
+        id: "2d",
+        topicId: 2,
+        topicName: "Condição de Existência",
+        question: "Determine o conjunto de valores reais de $x$ para que seja possível definir: $$\\log_{2x + 6}(-x^2 + 9x)$$",
+        hint: "Analise o logaritmando ($-x^2 + 9x > 0$, parábola com concavidade para baixo) e a base ($2x + 6 > 0$ e $\\neq 1$), depois faça a intersecção dos intervalos.",
+        options: [
+          { letter: "A", text: "$S = \\{x \\in \\mathbb{R} \\mid 0 < x < 9\\}$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$S = \\{x \\in \\mathbb{R} \\mid x < 0 \\text{ ou } x > 9\\}$", isCorrect: false, errorReason: "Atenção ao sinal negativo antes de $x^2$! Como $a = -1 < 0$, a parábola tem concavidade para baixo (\"triste\"), sendo positiva ENTRE as raízes $0$ e $9$, e não fora delas." },
+          { letter: "C", text: "$S = \\{x \\in \\mathbb{R} \\mid -3 < x < 9 \\text{ e } x \\neq -\\frac{5}{2}\\}$", isCorrect: false, errorReason: "Você não fez a intersecção final das condições! Como o logaritmando exige $0 < x < 9$, todo $x$ nesse intervalo já é automaticamente maior que $-3$ e diferente de $-\\frac{5}{2}$." },
+          { letter: "D", text: "$S = \\{x \\in \\mathbb{R} \\mid 0 < x < 9 \\text{ e } x \\neq \\frac{5}{2}\\}$", isCorrect: false, errorReason: "Na condição da base $2x + 6 \\neq 1$, o resultado correto é $x \\neq -\\frac{5}{2}$ (negativo), que já está fora do intervalo $0 < x < 9$." }
+        ],
+        steps: [
+          "Logaritmando: $-x^2 + 9x > 0$. Raízes: $x(-x + 9) = 0 \\implies x_1 = 0$ e $x_2 = 9$. Como $a = -1 < 0$, a expressão é positiva entre as raízes: $0 < x < 9$.",
+          "Base: $2x + 6 > 0 \\implies x > -3$ e $2x + 6 \\neq 1 \\implies x \\neq -\\frac{5}{2}$.",
+          "Fazendo a intersecção de $(0 < x < 9)$ com $(x > -3 \\text{ e } x \\neq -2,5)$, prevalece o intervalo mais restrito: $S = \\{x \\in \\mathbb{R} \\mid 0 < x < 9\\}$."
+        ]
+      },
+
+      // --- BLOCO 3: Propriedades Operatórias ---
+      {
+        id: "3a",
+        topicId: 3,
+        topicName: "Propriedades Operatórias",
+        question: "Utilize as propriedades operatórias dos logaritmos para expandir: $$\\log 162$$",
+        hint: "Fatore $162$ em números primos ($162 = 2 \\cdot 3^4$) e aplique as propriedades do produto e da potência.",
+        options: [
+          { letter: "A", text: "$\\log 2 + 4\\log 3$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$\\log 2 + \\log 3^4$", isCorrect: false, errorReason: "Você fatorou $162 = 2 \\cdot 3^4$ e separou a soma corretamente, mas parou no meio do caminho: faltou aplicar a \"regra do tombo\" para descer o expoente $4$ multiplicando." },
+          { letter: "C", text: "$4\\log 2 + \\log 3$", isCorrect: false, errorReason: "Você inverteu os expoentes na fatoração! $162 = 2^1 \\cdot 3^4$ ($81 \\times 2$), e não $2^4 \\cdot 3^1$." },
+          { letter: "D", text: "$\\log 2 \\cdot 4\\log 3$", isCorrect: false, errorReason: "Lembre-se da propriedade: a multiplicação dentro do logaritmo vira SOMA fora dele ($\\log(A \\cdot B) = \\log A + \\log B$), e não multiplicação de logaritmos." }
+        ],
+        steps: [
+          "Fatoramos $162$: $162 = 2 \\cdot 81 = 2 \\cdot 3^4$.",
+          "Propriedade do produto: $\\log(2 \\cdot 3^4) = \\log 2 + \\log 3^4$.",
+          "Propriedade da potência (\"regra do tombo\"): $\\log 2 + 4\\log 3$."
+        ]
+      },
+      {
+        id: "3b",
+        topicId: 3,
+        topicName: "Propriedades Operatórias",
+        question: "Utilize as propriedades operatórias dos logaritmos para expandir: $$\\log \\frac{42}{9}$$",
+        hint: "Simplifique a fração $\\frac{42}{9}$ dividindo numerador e denominador por $3$ antes de aplicar as propriedades do produto e do quociente.",
+        options: [
+          { letter: "A", text: "$\\log 2 + \\log 7 - \\log 3$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$\\log 2 + \\log 7 + \\log 3$", isCorrect: false, errorReason: "Cuidado com o sinal! O $3$ está no denominador da fração ($\\frac{14}{3}$), então pela propriedade do quociente ele deve entrar SUBTRAINDO ($-\\log 3$), e não somando." },
+          { letter: "C", text: "$\\log 42 - \\log 9$", isCorrect: false, errorReason: "Você aplicou apenas a propriedade do quociente, mas não simplificou a fração ($\\frac{42}{9} = \\frac{14}{3}$) nem decompôs em fatores primos ($14 = 2 \\cdot 7$)." },
+          { letter: "D", text: "$\\frac{\\log 2 + \\log 7}{\\log 3}$", isCorrect: false, errorReason: "A divisão dentro do logaritmo se transforma em SUBTRAÇÃO de logaritmos ($\\log A - \\log B$), nunca em divisão de dois logaritmos." }
+        ],
+        steps: [
+          "Simplificamos a fração por $3$: $\\frac{42}{9} = \\frac{14}{3} = \\frac{2 \\cdot 7}{3}$.",
+          "Aplicamos as propriedades do produto e do quociente: $\\log\\left(\\frac{2 \\cdot 7}{3}\\right) = \\log 2 + \\log 7 - \\log 3$."
+        ]
+      },
+      {
+        id: "3c",
+        topicId: 3,
+        topicName: "Propriedades Operatórias",
+        question: "Utilize as propriedades operatórias dos logaritmos para expandir: $$\\log 0,0049$$",
+        hint: "Transforme o decimal $0,0049$ em fração ($\\frac{49}{10000}$), escreva em potências ($\\frac{7^2}{10^4}$) e lembre-se de que $\\log 10 = 1$.",
+        options: [
+          { letter: "A", text: "$2\\log 7 - 4$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$2\\log 7 - 3$", isCorrect: false, errorReason: "Você contou uma casa decimal a menos! $0,0049$ possui quatro casas depois da vírgula, portanto o denominador é $10000 = 10^4$ (e não $10^3$)." },
+          { letter: "C", text: "$2\\log 7 + 4$", isCorrect: false, errorReason: "Como $10^4$ está no denominador da fração $\\frac{49}{10000}$, a propriedade do quociente exige subtração ($-4\\log 10 = -4$), e não soma." },
+          { letter: "D", text: "$\\frac{2\\log 7}{4}$", isCorrect: false, errorReason: "Você dividiu os logaritmos em vez de subtraí-los. Além disso, como $\\log 10 = 1$, o termo $-4\\log 10$ simplifica para $-4$." }
+        ],
+        steps: [
+          "Escrevemos o decimal em fração: $0,0049 = \\frac{49}{10000} = \\frac{7^2}{10^4}$.",
+          "Aplicamos quociente e potência: $\\log(7^2) - \\log(10^4) = 2\\log 7 - 4\\log 10$.",
+          "Como a base é $10$, $\\log 10 = 1$, resultando em: $2\\log 7 - 4$."
+        ]
+      },
+      {
+        id: "3d",
+        topicId: 3,
+        topicName: "Propriedades Operatórias",
+        question: "Utilize as propriedades operatórias dos logaritmos para expandir: $$\\log \\sqrt[5]{81}$$",
+        hint: "Fatore $81 = 3^4$ e transforme a raiz quinta em expoente fracionário antes de usar a regra da potência.",
+        options: [
+          { letter: "A", text: "$\\frac{4}{5}\\log 3$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$\\frac{5}{4}\\log 3$", isCorrect: false, errorReason: "Você inverteu a fração ao tirar o número da raiz! Na raiz quinta de $3^4$, o expoente $4$ fica no numerador e o índice $5$ da raiz vai para o denominador ($\\frac{4}{5}$)." },
+          { letter: "C", text: "$4\\log 3$", isCorrect: false, errorReason: "Você fatorou $81 = 3^4$ e desceu o expoente $4$, mas esqueceu completamente da raiz quinta (que divide o expoente por $5$)." },
+          { letter: "D", text: "$\\frac{1}{5}\\log 81$", isCorrect: false, errorReason: "Você transformou a raiz quinta em $\\frac{1}{5}$, mas faltou fatorar o $81 = 3^4$ para simplificar a expressão ao máximo." }
+        ],
+        steps: [
+          "Fatoramos $81$: $81 = 3^4$.",
+          "Convertemos a raiz quinta em potência: $\\sqrt[5]{3^4} = 3^{\\frac{4}{5}}$.",
+          "Aplicamos a propriedade da potência (\"tombo\"): $\\log(3^{\\frac{4}{5}}) = \\frac{4}{5}\\log 3$."
+        ]
+      },
+
+      // --- BLOCO 4: Forma de Único Logaritmo ---
+      {
+        id: "4a",
+        topicId: 4,
+        topicName: "Forma de Único Logaritmo",
+        question: "Escreva na forma de um único logaritmo: $$6\\log a + 7\\log b$$",
+        hint: "Faça o caminho inverso das propriedades: números multiplicando na frente viram expoentes, e soma de logaritmos vira produto.",
+        options: [
+          { letter: "A", text: "$\\log(a^6 \\cdot b^7)$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$\\log(6a + 7b)$", isCorrect: false, errorReason: "Os números $6$ e $7$ que multiplicam os logaritmos não entram multiplicando $a$ e $b$, mas sim como EXPOENTES ($a^6$ e $b^7$). E a soma fora vira multiplicação dentro." },
+          { letter: "C", text: "$\\log(a^6 + b^7)$", isCorrect: false, errorReason: "Você subiu os expoentes $6$ e $7$ corretamente, mas manteve o sinal de soma ($+$) dentro do logaritmo em vez de transformar em multiplicação ($\\cdot$)." },
+          { letter: "D", text: "$\\log(a \\cdot b)^{13}$", isCorrect: false, errorReason: "Você só poderia somar os expoentes ($6 + 7 = 13$) se as bases fossem iguais. Como \"$a$\" e \"$b$\" são variáveis diferentes, cada uma mantém seu expoente." }
+        ],
+        steps: [
+          "Aplicamos a propriedade da potência ao contrário: $6\\log a = \\log(a^6)$ e $7\\log b = \\log(b^7)$.",
+          "Aplicamos a propriedade do produto ao contrário (soma vira multiplicação): $\\log(a^6) + \\log(b^7) = \\log(a^6 \\cdot b^7)$."
+        ]
+      },
+      {
+        id: "4b",
+        topicId: 4,
+        topicName: "Forma de Único Logaritmo",
+        question: "Escreva na forma de um único logaritmo: $$3\\log a + 9\\log b - 12\\log c$$",
+        hint: "Os termos positivos vão multiplicando no numerador e o termo negativo ($-12\\log c$) vai para o denominador.",
+        options: [
+          { letter: "A", text: "$\\log\\left(\\frac{a^3 \\cdot b^9}{c^{12}}\\right)$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$\\log(a^3 \\cdot b^9 \\cdot c^{12})$", isCorrect: false, errorReason: "Atenção ao sinal de menos em \"$-12\\log c$\"! Como esse termo está subtraindo, $c^{12}$ deve ficar no DENOMINADOR (dividindo), e não multiplicando no numerador." },
+          { letter: "C", text: "$\\log\\left(\\frac{3a \\cdot 9b}{12c}\\right)$", isCorrect: false, errorReason: "Os coeficientes $3$, $9$ e $12$ devem subir como expoentes ($a^3$, $b^9$, $c^{12}$), e não multiplicar as letras $a$, $b$ e $c$." },
+          { letter: "D", text: "$\\frac{\\log(a^3 \\cdot b^9)}{\\log(c^{12})}$", isCorrect: false, errorReason: "O enunciado pede UM ÚNICO logaritmo. A subtração de logaritmos se transforma em um único logaritmo de uma divisão, e não na divisão de dois logaritmos." }
+        ],
+        steps: [
+          "Subimos os coeficientes como expoentes: $\\log(a^3) + \\log(b^9) - \\log(c^{12})$.",
+          "Juntamos os positivos em produto no numerador e o negativo no denominador: $\\log\\left(\\frac{a^3 \\cdot b^9}{c^{12}}\\right)$."
+        ]
+      },
+
+      // --- BLOCO 5: Cálculo com Valores Dados ---
+      {
+        id: "5a",
+        topicId: 5,
+        topicName: "Cálculo com Valores Dados",
+        question: "Sabendo que $\\log 2 = 0,30$, $\\log 3 = 0,48$ e $\\log 7 = 0,85$, resolva: $$\\log 441$$",
+        hint: "Fatore $441$ ($441 = 9 \\cdot 49 = 3^2 \\cdot 7^2$), expanda usando as propriedades e substitua os valores fornecidos.",
+        options: [
+          { letter: "A", text: "$2,66$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$1,33$", isCorrect: false, errorReason: "Você fatorou $441$ esquecendo os expoentes ao quadrado! $441$ não é $3 \\cdot 7$ (que dá $21$), mas sim $3^2 \\cdot 7^2$ ($9 \\times 49 = 441$), então precisamos multiplicar cada logaritmo por $2$." },
+          { letter: "C", text: "$2,56$", isCorrect: false, errorReason: "Erro na soma decimal! $2 \\cdot (0,48) = 0,96$ e $2 \\cdot (0,85) = 1,70$. Somando $0,96 + 1,70$ o resultado exato é $2,66$." },
+          { letter: "D", text: "$0,816$", isCorrect: false, errorReason: "Você multiplicou os valores de $\\log 3$ e $\\log 7$ em vez de somá-los. Lembre-se: $\\log(A \\cdot B) = \\log A + \\log B$." }
+        ],
+        steps: [
+          "Fatoramos $441$: $441 = 9 \\cdot 49 = 3^2 \\cdot 7^2$.",
+          "Aplicamos as propriedades: $\\log(3^2 \\cdot 7^2) = 2\\log 3 + 2\\log 7$.",
+          "Substituímos os valores: $2 \\cdot (0,48) + 2 \\cdot (0,85) = 0,96 + 1,70 = 2,66$."
+        ]
+      },
+      {
+        id: "5b",
+        topicId: 5,
+        topicName: "Cálculo com Valores Dados",
+        question: "Sabendo que $\\log 2 = 0,30$, $\\log 3 = 0,48$ e $\\log 7 = 0,85$, resolva: $$\\log 252$$",
+        hint: "Decomponha $252$ em fatores primos ($252 = 2^2 \\cdot 3^2 \\cdot 7$), abra em soma e substitua os valores.",
+        options: [
+          { letter: "A", text: "$2,41$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$1,63$", isCorrect: false, errorReason: "Você somou apenas $\\log 2 + \\log 3 + \\log 7$ ($0,30 + 0,48 + 0,85$), esquecendo que na fatoração de $252$ tanto o $2$ quanto o $3$ aparecem ao quadrado ($2^2 \\cdot 3^2 \\cdot 7$)." },
+          { letter: "C", text: "$3,26$", isCorrect: false, errorReason: "Você multiplicou o $\\log 7$ por $2$ também, mas na fatoração $252 = 2^2 \\cdot 3^2 \\cdot 7$ o fator $7$ aparece apenas uma vez." },
+          { letter: "D", text: "$2,31$", isCorrect: false, errorReason: "Quase lá! A montagem $2(0,30) + 2(0,48) + 0,85$ está certa, mas houve um deslize na soma decimal: $0,60 + 0,96 + 0,85 = 2,41$." }
+        ],
+        steps: [
+          "Fatoramos $252$: $252 = 4 \\cdot 63 = 2^2 \\cdot 3^2 \\cdot 7$.",
+          "Aplicamos as propriedades: $2\\log 2 + 2\\log 3 + \\log 7$.",
+          "Substituímos os valores: $2(0,30) + 2(0,48) + 0,85 = 0,60 + 0,96 + 0,85 = 2,41$."
+        ]
+      },
+
+      // --- BLOCO 6: Mudança de Base ---
+      {
+        id: "6a",
+        topicId: 6,
+        topicName: "Mudança de Base",
+        question: "Simplifique a expressão: $$\\log_2 243 \\cdot \\log_3 32$$",
+        hint: "Fatore $243 = 3^5$ e $32 = 2^5$, desça os expoentes e use a mudança de base para cancelar os logaritmos cruzados.",
+        options: [
+          { letter: "A", text: "$25$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$10$", isCorrect: false, errorReason: "Você desceu os expoentes $5$ e $5$ corretamente, mas somou ($5 + 5 = 10$) em vez de multiplicá-los ($5 \\cdot 5 = 25$), já que os dois logaritmos estão sendo multiplicados." },
+          { letter: "C", text: "$1$", isCorrect: false, errorReason: "Você cancelou corretamente $\\log_2 3 \\cdot \\log_3 2 = 1$, mas esqueceu que antes disso saíram os expoentes $5$ de $243 = 3^5$ e $5$ de $32 = 2^5$, cujo produto é $25$." },
+          { letter: "D", text: "$20$", isCorrect: false, errorReason: "Você considerou $32 = 2^4$ ($4 \\times 5 = 20$), mas $2^4 = 16$. O correto é $32 = 2^5$, gerando $5 \\times 5 = 25$." }
+        ],
+        steps: [
+          "Escrevemos em potências: $243 = 3^5$ e $32 = 2^5$.",
+          "Descemos os expoentes: $(5\\log_2 3) \\cdot (5\\log_3 2) = 25 \\cdot (\\log_2 3 \\cdot \\log_3 2)$.",
+          "Pela mudança de base: $\\frac{\\log 3}{\\log 2} \\cdot \\frac{\\log 2}{\\log 3} = 1$.",
+          "Resultado: $25 \\cdot 1 = 25$."
+        ]
+      },
+      {
+        id: "6b",
+        topicId: 6,
+        topicName: "Mudança de Base",
+        question: "Simplifique a expressão: $$\\log_2 25 \\cdot \\log_7 8 \\cdot \\log_{125} 49 - \\log_3 81 \\cdot \\log_5 4 \\cdot \\log_{16} 25$$",
+        hint: "Calcule cada bloco separadamente usando mudança de base e lembre-se de que o expoente da BASE sai dividindo ($\\log_{b^m} a^n = \\frac{n}{m}\\log_b a$).",
+        options: [
+          { letter: "A", text: "$0$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$8$", isCorrect: false, errorReason: "Você calculou perfeitamente que o primeiro bloco vale $4$ e o segundo vale $4$, mas SOMOU os dois resultados ($4 + 4 = 8$) em vez de respeitar o sinal de menos entre eles ($4 - 4 = 0$)!" },
+          { letter: "C", text: "$1$", isCorrect: false, errorReason: "Apesar de todos os logaritmos se cancelarem na mudança de base, sobram os expoentes das potências: o primeiro produto resulta em $4$ e o segundo também resulta em $4$ ($4 - 4 = 0$)." },
+          { letter: "D", text: "$-12$", isCorrect: false, errorReason: "Cuidado com o expoente da BASE! Quando a potência está na base (como $125 = 5^3$ ou $16 = 2^4$), o expoente sai DIVIDINDO no denominador da fração, e não multiplicando." }
+        ],
+        steps: [
+          "Primeiro bloco: $\\log_2(5^2) \\cdot \\log_7(2^3) \\cdot \\log_{5^3}(7^2) = (2\\log_2 5) \\cdot (3\\log_7 2) \\cdot \\left(\\frac{2}{3}\\log_5 7\\right) = \\left(2 \\cdot 3 \\cdot \\frac{2}{3}\\right) \\cdot 1 = 4$.",
+          "Segundo bloco: $\\log_3(3^4) \\cdot \\log_5(2^2) \\cdot \\log_{2^4}(5^2) = 4 \\cdot (2\\log_5 2) \\cdot \\left(\\frac{2}{4}\\log_2 5\\right) = \\left(4 \\cdot 2 \\cdot \\frac{1}{2}\\right) \\cdot 1 = 4$.",
+          "Subtraindo os blocos: $4 - 4 = 0$."
+        ]
+      },
+
+      // --- BLOCO 7: Equações Logarítmicas ---
+      {
+        id: "7a",
+        topicId: 7,
+        topicName: "Equações Logarítmicas",
+        question: "Resolva a equação logarítmica: $$\\log_2(4x + 4) = 6$$",
+        hint: "Aplique a definição de logaritmo (base elevada ao resultado igual ao logaritmando) e depois isole o $x$.",
+        options: [
+          { letter: "A", text: "$S = \\{64\\}$", isCorrect: false, errorReason: "Cuidado para não parar na metade! Você aplicou a definição e calculou $2^6 = 64$ corretamente, mas esqueceu de resolver a equação $4x + 4 = 64$ para encontrar o valor de $x$ ($15$)." },
+          { letter: "B", text: "$S = \\{15\\}$", isCorrect: true, errorReason: "" },
+          { letter: "C", text: "$S = \\{2\\}$", isCorrect: false, errorReason: "Você multiplicou $2 \\times 6 = 12$ em vez de calcular a potência $2^6 = 64$. Na definição de logaritmo, a base é elevada ao expoente ($2^6$)." },
+          { letter: "D", text: "$S = \\{17\\}$", isCorrect: false, errorReason: "Ao passar o $+4$ para o outro lado em $4x + 4 = 64$, você somou ($64 + 4 = 68$) em vez de subtrair ($64 - 4 = 60$)." }
+        ],
+        steps: [
+          "Aplicamos a definição: $4x + 4 = 2^6$.",
+          "Calculamos a potência: $4x + 4 = 64$.",
+          "Isolamos o $x$: $4x = 64 - 4 \\implies 4x = 60 \\implies x = 15$.",
+          "Verificando a condição de existência: $4(15) + 4 = 64 > 0$ (válido!). $S = \\{15\\}$."
+        ]
+      },
+      {
+        id: "7b",
+        topicId: 7,
+        topicName: "Equações Logarítmicas",
+        question: "Resolva a equação logarítmica: $$\\log_2(x^2 - 6x) = 4$$",
+        hint: "Use a definição ($x^2 - 6x = 2^4$), monte a equação do 2º grau e teste as duas raízes na condição de existência.",
+        options: [
+          { letter: "A", text: "$S = \\{-2, 8\\}$", isCorrect: true, errorReason: "" },
+          { letter: "B", text: "$S = \\{8\\}$", isCorrect: false, errorReason: "Não descarte o $-2$! Na condição de existência, quem precisa ser positivo é o logaritmando inteiro ($x^2 - 6x > 0$), e não o $x$ sozinho. Substituindo $x = -2$: $(-2)^2 - 6(-2) = 16 > 0$, então $-2$ é válido!" },
+          { letter: "C", text: "$S = \\{2, -8\\}$", isCorrect: false, errorReason: "Você trocou os sinais das raízes na Soma e Produto! Em $x^2 - 6x - 16 = 0$, a soma deve ser $+6$ ($8 + (-2) = +6$), e não $-6$." },
+          { letter: "D", text: "$S = \\{-8, 16\\}$", isCorrect: false, errorReason: "Na fórmula de Bhaskara, você encontrou $6 \\pm 10$ corretamente, mas esqueceu de dividir por $2a = 2$ (que dá $8$ e $-2$)." }
+        ],
+        steps: [
+          "Aplicamos a definição: $x^2 - 6x = 2^4 \\implies x^2 - 6x = 16 \\implies x^2 - 6x - 16 = 0$.",
+          "Resolvendo por Soma e Produto ($S = 6, P = -16$) ou Bhaskara: $x_1 = -2$ e $x_2 = 8$.",
+          "Testando a condição de existência ($x^2 - 6x > 0$): para $x = -2$ temos $4 + 12 = 16 > 0$; para $x = 8$ temos $64 - 48 = 16 > 0$. Ambas são válidas: $S = \\{-2, 8\\}$."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DA APLICAÇÃO
+    // =========================================================================
+    const state = {
+      screen: "home", // 'home' | 'quiz' | 'results'
+      selectedTopics: [1, 2, 3, 4, 5, 6, 7],
+      shuffleQuestions: false,
+      activeQuestions: [],
+      currentIndex: 0,
+      selectedOptionIndex: null,
+      showHint: false,
+      answersHistory: [] // { questionId, topicId, isCorrect, selectedOptionIndex }
+    };
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO MATEMÁTICA (KaTeX)
+    // =========================================================================
+    function renderMathInElementSafe(element) {
+      if (!element) return;
+      if (typeof renderMathInElement === "function") {
+        try {
+          renderMathInElement(element, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          console.warn("KaTeX render warning:", err);
+        }
+      } else {
+        // Caso o script defer ainda esteja carregando no primeiro milissegundo
+        setTimeout(() => renderMathInElementSafe(element), 80);
+      }
+    }
+
+    // =========================================================================
+    // 4. CONTROLE DE MODAIS E NAVEGAÇÃO
+    // =========================================================================
+    function toggleFormulaModal(show) {
+      const modal = document.getElementById("formula-modal");
+      if (show) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        renderMathInElementSafe(document.getElementById("formula-modal-body"));
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function confirmGoHome() {
+      if (state.screen === "home") return;
+      if (state.screen === "results") {
+        goHomeNow();
+        return;
+      }
+      const modal = document.getElementById("confirm-home-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmHomeModal() {
+      const modal = document.getElementById("confirm-home-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goHomeNow() {
+      closeConfirmHomeModal();
+      state.screen = "home";
+      renderApp();
+    }
+
+    // =========================================================================
+    // 5. LÓGICA DO QUIZ
+    // =========================================================================
+    function toggleTopic(topicId) {
+      const idx = state.selectedTopics.indexOf(topicId);
+      if (idx > -1) {
+        state.selectedTopics.splice(idx, 1);
+      } else {
+        state.selectedTopics.push(topicId);
+      }
+      renderApp();
+    }
+
+    function selectAllTopics() {
+      if (state.selectedTopics.length === TOPICS.length) {
+        state.selectedTopics = [];
+      } else {
+        state.selectedTopics = TOPICS.map(t => t.id);
+      }
+      renderApp();
+    }
+
+    function toggleShuffle() {
+      state.shuffleQuestions = !state.shuffleQuestions;
+      renderApp();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(customQuestionList = null) {
+      let pool = customQuestionList
+        ? [...customQuestionList]
+        : QUESTIONS_BANK.filter(q => state.selectedTopics.includes(q.topicId));
+
+      if (pool.length === 0) return;
+
+      if (state.shuffleQuestions && !customQuestionList) {
+        pool = shuffleArray(pool);
+      }
+
+      state.activeQuestions = pool;
+      state.currentIndex = 0;
+      state.selectedOptionIndex = null;
+      state.showHint = false;
+      state.answersHistory = [];
+      state.screen = "quiz";
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function revealHint() {
+      state.showHint = true;
+      renderApp();
+    }
+
+    function handleSelectOption(optionIdx) {
+      // Impede clicar novamente após responder
+      if (state.selectedOptionIndex !== null) return;
+
+      const currentQ = state.activeQuestions[state.currentIndex];
+      const chosenOption = currentQ.options[optionIdx];
+
+      state.selectedOptionIndex = optionIdx;
+      state.answersHistory.push({
+        questionId: currentQ.id,
+        topicId: currentQ.topicId,
+        isCorrect: chosenOption.isCorrect,
+        selectedOptionIndex: optionIdx
+      });
+
+      renderApp();
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex + 1 < state.activeQuestions.length) {
+        state.currentIndex++;
+        state.selectedOptionIndex = null;
+        state.showHint = false;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        state.screen = "results";
+        renderApp();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function retryMissedQuestions() {
+      const missedIds = state.answersHistory
+        .filter(item => !item.isCorrect)
+        .map(item => item.questionId);
+      const missedQuestions = QUESTIONS_BANK.filter(q => missedIds.includes(q.id));
+      startQuiz(missedQuestions);
+    }
+
+    // =========================================================================
+    // 6. RENDERIZAÇÃO DAS TELAS
+    // =========================================================================
+    function renderApp() {
+      const container = document.getElementById("app-container");
+
+      if (state.screen === "home") {
+        container.innerHTML = renderHomeScreen();
+      } else if (state.screen === "quiz") {
+        container.innerHTML = renderQuizScreen();
+      } else if (state.screen === "results") {
+        container.innerHTML = renderResultsScreen();
+      }
+
+      renderMathInElementSafe(container);
+    }
+
+    // --- TELA 1: PAINEL INICIAL ---
+    function renderHomeScreen() {
+      const totalSelectedCount = QUESTIONS_BANK.filter(q => state.selectedTopics.includes(q.topicId)).length;
+      const allSelected = state.selectedTopics.length === TOPICS.length;
+
+      const topicCardsHtml = TOPICS.map(topic => {
+        const isSelected = state.selectedTopics.includes(topic.id);
+        const qCount = QUESTIONS_BANK.filter(q => q.topicId === topic.id).length;
+
+        return `
+          <button
+            type="button"
+            onclick="toggleTopic(${topic.id})"
+            class="text-left p-4 rounded-2xl border transition-all flex items-start gap-3.5 ${
+              isSelected
+                ? "bg-indigo-50/60 border-indigo-500 shadow-sm ring-1 ring-indigo-500/20"
+                : "bg-white border-slate-200 hover:border-slate-300"
+            }"
+          >
+            <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+              isSelected
+                ? "bg-indigo-600 border-indigo-600 text-white"
+                : "border-slate-300 bg-white"
+            }">
+              ${isSelected ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ""}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">${topic.id}. ${topic.title}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  isSelected ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600"
+                }">
+                  ${topic.range} (${qCount}q)
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">${topic.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <!-- Hero Banner -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-44 h-44 bg-indigo-50 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold mb-3">
+                <span>Avaliação 3º Trimestre • 22 Questões Oficiais</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Domine Logaritmos com Diagnóstico Inteligente de Erros
+              </h1>
+              <p class="text-slate-600 text-sm sm:text-base mt-2.5 max-w-2xl leading-relaxed">
+                Treine todas as questões da prova de Matemática (1a até 7b). Se você errar qualquer alternativa, o sistema identifica <strong>exatamente qual deslize matemático aconteceu</strong> e mostra o passo a passo completo.
+              </p>
+
+              <!-- Botão Destaque Simulado Completo -->
+              <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onclick="state.selectedTopics = [1,2,3,4,5,6,7]; startQuiz();"
+                  class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+                >
+                  <span>Iniciar Simulado Completo (22 questões)</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleFormulaModal(true)"
+                  class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+                >
+                  <span>Revisar Regras Antes</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtro por Assunto -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Treinar por Assunto (Personalizado)</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Escolha um ou mais blocos da avaliação para focar nos seus pontos fracos</p>
+              </div>
+              <button
+                type="button"
+                onclick="selectAllTopics()"
+                class="self-start sm:self-auto text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+              >
+                ${allSelected ? "Desmarcar todos" : "Selecionar todos"}
+              </button>
+            </div>
+
+            <!-- Grid dos 7 Blocos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-5">
+              ${topicCardsHtml}
+            </div>
+
+            <!-- Rodapé do Filtro: Embaralhar + Iniciar Personalizado -->
+            <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  ${state.shuffleQuestions ? "checked" : ""}
+                  onchange="toggleShuffle()"
+                  class="w-5 h-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                >
+                <span class="text-sm font-medium text-slate-700">Embaralhar ordem das questões</span>
+              </label>
+
+              <button
+                type="button"
+                onclick="startQuiz()"
+                ${totalSelectedCount === 0 ? "disabled" : ""}
+                class="px-6 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+                  totalSelectedCount > 0
+                    ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-[0.99]"
+                    : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                }"
+              >
+                <span>
+                  ${totalSelectedCount > 0 ? `Treinar Seleção (${totalSelectedCount} ${totalSelectedCount === 1 ? "questão" : "questões"})` : "Selecione ao menos 1 tópico"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TELA 2: QUIZ INTERATIVO ---
+    function renderQuizScreen() {
+      const q = state.activeQuestions[state.currentIndex];
+      const total = state.activeQuestions.length;
+      const progressPercent = Math.round(((state.currentIndex + (state.selectedOptionIndex !== null ? 1 : 0)) / total) * 100);
+      const correctSoFar = state.answersHistory.filter(a => a.isCorrect).length;
+      const isAnswered = state.selectedOptionIndex !== null;
+      const chosenOption = isAnswered ? q.options[state.selectedOptionIndex] : null;
+
+      // Renderizar botões das 4 alternativas
+      const optionsHtml = q.options.map((opt, idx) => {
+        let btnStyle = "bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-800";
+        let badgeStyle = "bg-slate-100 text-slate-700 border-slate-200";
+        let statusIcon = "";
+
+        if (isAnswered) {
+          if (opt.isCorrect) {
+            btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500/30";
+            badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            statusIcon = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">✓ Correta</span>`;
+          } else if (idx === state.selectedOptionIndex) {
+            btnStyle = "bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500/30";
+            badgeStyle = "bg-rose-600 text-white border-rose-600";
+            statusIcon = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full shrink-0">✕ Sua escolha</span>`;
+          } else {
+            btnStyle = "bg-slate-50/70 border-slate-200 text-slate-400 opacity-75";
+            badgeStyle = "bg-slate-100 text-slate-400 border-slate-200";
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleSelectOption(${idx})"
+            ${isAnswered ? "disabled" : ""}
+            class="option-btn w-full text-left p-4 sm:p-4.5 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${btnStyle} ${
+              !isAnswered ? "active:scale-[0.99] cursor-pointer" : "cursor-default"
+            }"
+          >
+            <span class="w-9 h-9 rounded-xl border font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors ${badgeStyle}">
+              ${opt.letter}
+            </span>
+            <div class="flex-1 font-medium text-base overflow-x-auto py-0.5">
+              ${opt.text}
+            </div>
+            ${statusIcon}
+          </button>
+        `;
+      }).join("");
+
+      // Caixa de Feedback (Acerto ou Erro Diagnóstico + Passo a Passo)
+      let feedbackHtml = "";
+      if (isAnswered) {
+        const stepsListHtml = q.steps.map((step, i) => `
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              ${i + 1}
+            </span>
+            <div class="text-slate-700 text-sm sm:text-base leading-relaxed flex-1 overflow-x-auto">
+              ${step}
+            </div>
+          </li>
+        `).join("");
+
+        feedbackHtml = `
+          <div class="mt-6 space-y-4 animate-fade-up">
+            ${
+              chosenOption.isCorrect
+                ? `
+                  <!-- Banner de Acerto -->
+                  <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">
+                      ✓
+                    </div>
+                    <div>
+                      <h3 class="font-extrabold text-emerald-900 text-base sm:text-lg">Excelente! Resposta correta!</h3>
+                      <p class="text-emerald-800 text-xs sm:text-sm mt-0.5">Confira o passo a passo abaixo para consolidar ainda mais o seu raciocínio.</p>
+                    </div>
+                  </div>
+                `
+                : `
+                  <!-- Banner de Erro + Diagnóstico Específico -->
+                  <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-200 shadow-sm">
+                    <div class="flex items-start gap-3.5">
+                      <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">
+                        !
+                      </div>
+                      <div class="flex-1">
+                        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md mb-1">
+                          Diagnóstico da Alternativa ${chosenOption.letter}
+                        </span>
+                        <h3 class="font-extrabold text-rose-950 text-base sm:text-lg">Por que você errou?</h3>
+                        <p class="text-rose-900 text-sm sm:text-base mt-2 leading-relaxed">
+                          ${chosenOption.errorReason}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                `
+            }
+
+            <!-- Caixa: Como fazer (Passo a Passo) -->
+            <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+              <div class="flex items-center gap-2 mb-3.5 pb-2.5 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">
+                  ✎
+                </span>
+                <h4 class="font-extrabold text-slate-900 text-base">Como fazer (Resolução Passo a Passo)</h4>
+              </div>
+              <ol class="space-y-3">
+                ${stepsListHtml}
+              </ol>
+            </div>
+
+            <!-- Botão Próxima Questão -->
+            <div class="pt-2 flex justify-end">
+              <button
+                type="button"
+                onclick="nextQuestion()"
+                class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              >
+                <span>${state.currentIndex + 1 < total ? "Próxima Questão" : "Ver Meu Desempenho Final"}</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5 animate-fade-up">
+          <!-- Barra de Progresso e Status -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">
+                  Questão ${state.currentIndex + 1} de ${total}
+                </span>
+                <span class="text-slate-500 hidden sm:inline">•</span>
+                <span class="text-slate-600">${q.topicName}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg font-bold">
+                  Acertos: ${correctSoFar}/${state.answersHistory.length}
+                </span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+            </div>
+          </div>
+
+          <!-- Cartão Principal da Questão -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                Prova Original • Questão ${q.id}
+              </span>
+
+              ${
+                !isAnswered && !state.showHint
+                  ? `
+                    <button
+                      type="button"
+                      onclick="revealHint()"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm transition-colors"
+                    >
+                      <span>💡 Preciso de uma dica</span>
+                    </button>
+                  `
+                  : ""
+              }
+            </div>
+
+            <!-- Enunciado -->
+            <div class="text-slate-900 text-lg sm:text-xl font-semibold leading-relaxed py-2">
+              ${q.question}
+            </div>
+
+            <!-- Caixa de Dica (se revelada) -->
+            ${
+              state.showHint
+                ? `
+                  <div class="mt-3 mb-5 p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-950 text-sm flex items-start gap-3 animate-fade-up">
+                    <span class="text-lg leading-none mt-0.5">💡</span>
+                    <div>
+                      <span class="font-bold block text-amber-900 mb-0.5">Dica Estratégica:</span>
+                      <span>${q.hint}</span>
+                    </div>
+                  </div>
+                `
+                : `<div class="mt-4"></div>`
+            }
+
+            <!-- Lista de Alternativas -->
+            <div class="space-y-3">
+              ${optionsHtml}
+            </div>
+          </div>
+
+          <!-- Área de Feedback e Resolução -->
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    // --- TELA 3: RESULTADOS E DESEMPENHO ---
+    function renderResultsScreen() {
+      const total = state.activeQuestions.length;
+      const correctCount = state.answersHistory.filter(a => a.isCorrect).length;
+      const wrongCount = total - correctCount;
+      const accuracyPercent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      // Cálculo da nota simulada proporcional à prova (escala de 0,0 a 6,0)
+      // Cada tópico tem seu peso oficial na prova (soma = 6.0)
+      let earnedPoints = 0;
+      let maxPossiblePoints = 0;
+
+      TOPICS.forEach(topic => {
+        const topicQuestionsInRun = state.activeQuestions.filter(q => q.topicId === topic.id);
+        if (topicQuestionsInRun.length > 0) {
+          const pointPerQuestion = topic.weight / topicQuestionsInRun.length;
+          maxPossiblePoints += topic.weight;
+          const correctInTopic = state.answersHistory.filter(a => a.topicId === topic.id && a.isCorrect).length;
+          earnedPoints += correctInTopic * pointPerQuestion;
+        }
+      });
+
+      const simulatedGrade = maxPossiblePoints > 0
+        ? ((earnedPoints / maxPossiblePoints) * 6.0).toFixed(1).replace(".", ",")
+        : "0,0";
+
+      // Mensagem motivacional baseada no desempenho
+      let badgeText = "Continue praticando!";
+      let badgeColor = "bg-amber-100 text-amber-800";
+      let headline = "Bom treino! Veja onde você pode ganhar pontos preciosos:";
+      if (accuracyPercent >= 85) {
+        badgeText = "Desempenho Excelente!";
+        badgeColor = "bg-emerald-100 text-emerald-800";
+        headline = "Você mandou muito bem e dominou os logaritmos!";
+      } else if (accuracyPercent >= 60) {
+        badgeText = "No Caminho Certo!";
+        badgeColor = "bg-indigo-100 text-indigo-800";
+        headline = "Ótima evolução! Revise os detalhes abaixo para fechar a prova:";
+      }
+
+      // Desempenho detalhado por tópico
+      const breakdownHtml = TOPICS.map(topic => {
+        const totalInTopic = state.answersHistory.filter(a => a.topicId === topic.id).length;
+        if (totalInTopic === 0) return "";
+        const correctInTopic = state.answersHistory.filter(a => a.topicId === topic.id && a.isCorrect).length;
+        const pct = Math.round((correctInTopic / totalInTopic) * 100);
+
+        let barColor = "bg-emerald-500";
+        let statusTag = "Dominado";
+        let statusTextClass = "text-emerald-700 bg-emerald-50";
+        if (pct < 50) {
+          barColor = "bg-rose-500";
+          statusTag = "Revisar";
+          statusTextClass = "text-rose-700 bg-rose-50";
+        } else if (pct < 100) {
+          barColor = "bg-amber-500";
+          statusTag = "Atenção";
+          statusTextClass = "text-amber-700 bg-amber-50";
+        }
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <span class="font-bold text-slate-900 text-sm">${topic.id}. ${topic.title}</span>
+                <span class="text-xs text-slate-500 ml-1.5">(${topic.range})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md ${statusTextClass}">${statusTag}</span>
+                <span class="text-sm font-extrabold text-slate-800">${correctInTopic}/${totalInTopic}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <!-- Cartão Principal de Nota -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${badgeColor} mb-3">
+              ${badgeText}
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              ${headline}
+            </h1>
+
+            <!-- Métricas em 3 Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+              <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block">Nota Simulada (0 a 6,0)</span>
+                <span class="text-3xl sm:text-4xl font-extrabold text-indigo-950 mt-1 block">${simulatedGrade}</span>
+                <span class="text-xs text-indigo-700/80 mt-0.5 block">Proporcional à prova</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 block">Acertos Totais</span>
+                <span class="text-3xl sm:text-4xl font-extrabold text-emerald-950 mt-1 block">${correctCount}/${total}</span>
+                <span class="text-xs text-emerald-700/80 mt-0.5 block">${accuracyPercent}% de aproveitamento</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600 block">Questões para Revisar</span>
+                <span class="text-3xl sm:text-4xl font-extrabold text-rose-950 mt-1 block">${wrongCount}</span>
+                <span class="text-xs text-rose-700/80 mt-0.5 block">${wrongCount === 0 ? "Nenhum erro!" : "Prontas para refazer"}</span>
+              </div>
+            </div>
+
+            <!-- Botões de Ação Pós-Quiz -->
+            <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+              ${
+                wrongCount > 0
+                  ? `
+                    <button
+                      type="button"
+                      onclick="retryMissedQuestions()"
+                      class="px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm sm:text-base shadow-md shadow-rose-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+                    >
+                      <span>🎯 Treinar Apenas as ${wrongCount} que Errei</span>
+                    </button>
+                  `
+                  : ""
+              }
+
+              <button
+                type="button"
+                onclick="startQuiz([...state.activeQuestions])"
+                class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base transition-all active:scale-[0.99]"
+              >
+                Refazer Esta Lista
+              </button>
+
+              <button
+                type="button"
+                onclick="goHomeNow()"
+                class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base transition-colors"
+              >
+                Voltar ao Início
+              </button>
+            </div>
+          </div>
+
+          <!-- Gráfico/Barras de Desempenho por Tópico -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-1">Desempenho por Assunto</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">Veja em quais blocos da avaliação você já está seguro e quais merecem atenção extra.</p>
+            <div class="space-y-3">
+              ${breakdownHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
